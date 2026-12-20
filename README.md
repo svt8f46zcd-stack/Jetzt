@@ -24,5 +24,5 @@ Der Validierungslauf umfasst TypeScript-Prüfung, sämtliche Tests unter `src/ut
 
 ## Noch offen
 
-- Die große Audiodatei `public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3` ist noch nicht migriert. Der darauf bezogene Real-Audio-Test überspringt sich deshalb aktuell automatisch.
-- Die BPM-/Beatgrid-/Key-Detection-Verbesserung aus dem ZIP-Patch ist noch nicht in `dspCore.ts` integriert.
+- Die große Audiodatei `public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3` ist noch nicht migriert. Die beiden davon abhängigen Real-Audio-Tests werden deshalb ausdrücklich als übersprungen (nicht als bestanden) markiert. Alle synthetischen und dateiunabhängigen Tests laufen weiterhin.
+- Das ZIP-Patch-Artefakt ist noch nicht integriert. Vor einer Übernahme müssen die enthaltenen Änderungen gegen den aktuellen Stand von `dspCore.ts` geprüft und separat benchmarked werden.
