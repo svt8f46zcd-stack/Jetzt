@@ -205,12 +205,12 @@ export const TrackConfigForm: React.FC<TrackConfigFormProps> = ({
         },
       };
       onDraftChange(updated);
-      setDetectedTempo(result.tempoAnalysis);
+      setDetectedTempo(result.tempoAnalysis.primaryBpm > 0 ? result.tempoAnalysis : null);
       setDetectedKey(result.keyEstimate.scale === 'Unknown' ? null : result.keyEstimate);
       setSaveNotice(
         `Full-length DSP analysis complete for "${file.name}" (${formatTimecode(
           result.audioInfo.durationSec
-        )}, ${result.audioInfo.detectedOnsets?.length ?? 0} candidate onsets). Review detected tempo/key below.`
+        )}, ${result.audioInfo.detectedOnsets?.length ?? 0} candidate onsets). Any measured tempo/key is shown below; manual settings remain unchanged until confirmed.`
       );
     } catch {
       const fallback: TrackConfig = {
