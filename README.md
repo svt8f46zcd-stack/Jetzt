@@ -9,3 +9,20 @@ Der Quellstand wurde aus [lolbeast86-lgtm/Rznrjz](https://github.com/lolbeast86-
 Die Audiodatei `public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3` wurde wegen ihrer Größe nicht in diesen Migrationscommit kopiert. Sie bleibt im bisherigen Repository verfügbar und muss bei Bedarf separat übertragen werden.
 
 Die Datei `Rznrjz_audio_analysis_completion.zip` ist als ursprüngliches Patch-Artefakt enthalten. Sie ist noch nicht automatisch in die Anwendung integriert.
+
+
+## Lokale Validierung
+
+Voraussetzung: Node.js 24.12 oder neuer.
+
+```bash
+npm install
+npm run validate
+```
+
+Der Validierungslauf umfasst TypeScript-Prüfung, sämtliche Tests unter `src/utils/*.test.ts` und einen Vite-Produktionsbuild. GitHub Actions führt denselben Ablauf bei Änderungen an `main` und `migration/**` aus. Der npm-Lockfile wird im CI bei Bedarf mit `package.json` synchronisiert.
+
+## Noch offen
+
+- Die große Audiodatei `public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3` ist noch nicht migriert. Der darauf bezogene Real-Audio-Test überspringt sich deshalb aktuell automatisch.
+- Die BPM-/Beatgrid-/Key-Detection-Verbesserung aus dem ZIP-Patch ist noch nicht in `dspCore.ts` integriert.
