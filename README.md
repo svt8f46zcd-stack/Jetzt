@@ -20,7 +20,7 @@ npm install
 npm run validate
 ```
 
-Der Validierungslauf umfasst TypeScript-Prüfung, sämtliche Tests unter `src/utils/*.test.ts` und einen Vite-Produktionsbuild. GitHub Actions führt denselben Ablauf bei Änderungen an `main` und `migration/**` aus. Der npm-Lockfile wird im CI bei Bedarf mit `package.json` synchronisiert.
+Der Validierungslauf umfasst TypeScript-Prüfung, sämtliche Tests unter `src/utils/*.test.ts` und einen Vite-Produktionsbuild. GitHub Actions führt denselben Ablauf bei Änderungen an `main` und `migration/**` aus. CI installiert exakt aus der eingecheckten `package-lock.json`; Änderungen an Abhängigkeiten müssen lokal mit `npm install` samt Lockfile committed werden.
 
 ## Noch offen
 

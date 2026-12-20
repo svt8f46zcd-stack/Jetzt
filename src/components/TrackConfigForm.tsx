@@ -206,7 +206,7 @@ export const TrackConfigForm: React.FC<TrackConfigFormProps> = ({
       };
       onDraftChange(updated);
       setDetectedTempo(result.tempoAnalysis);
-      setDetectedKey(result.keyEstimate);
+      setDetectedKey(result.keyEstimate.scale === 'Unknown' ? null : result.keyEstimate);
       setSaveNotice(
         `Full-length DSP analysis complete for "${file.name}" (${formatTimecode(
           result.audioInfo.durationSec
@@ -573,7 +573,7 @@ export const TrackConfigForm: React.FC<TrackConfigFormProps> = ({
                       </div>
                     )}
 
-                    {detectedKey && (
+                    {detectedKey && detectedKey.scale !== 'Unknown' && (
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="text-[#9CA3B2]">Audio-Detected Key: </span>
