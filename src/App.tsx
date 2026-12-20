@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AudioWaveform,
   FileSliders,
@@ -18,14 +18,39 @@ import {
   Scissors,
   X,
 } from 'lucide-react';
-import { AbletonPlanView } from './components/AbletonPlanView';
 import { useAuth } from './components/AuthContext';
-import { DocAnalysisView } from './components/DocAnalysisView';
-import { MidiAnalysisView } from './components/MidiAnalysisView';
-import { StemSeparatorView } from './components/StemSeparatorView';
-import { TrackAnalysisView } from './components/TrackAnalysisView';
 import { TrackConfigForm } from './components/TrackConfigForm';
-import { UsbCdjView } from './components/UsbCdjView';
+
+const AbletonPlanView = lazy(() =>
+  import('./components/AbletonPlanView').then((module) => ({
+    default: module.AbletonPlanView,
+  }))
+);
+const DocAnalysisView = lazy(() =>
+  import('./components/DocAnalysisView').then((module) => ({
+    default: module.DocAnalysisView,
+  }))
+);
+const MidiAnalysisView = lazy(() =>
+  import('./components/MidiAnalysisView').then((module) => ({
+    default: module.MidiAnalysisView,
+  }))
+);
+const StemSeparatorView = lazy(() =>
+  import('./components/StemSeparatorView').then((module) => ({
+    default: module.StemSeparatorView,
+  }))
+);
+const TrackAnalysisView = lazy(() =>
+  import('./components/TrackAnalysisView').then((module) => ({
+    default: module.TrackAnalysisView,
+  }))
+);
+const UsbCdjView = lazy(() =>
+  import('./components/UsbCdjView').then((module) => ({
+    default: module.UsbCdjView,
+  }))
+);
 import {
   DEFAULT_MIDI_DRUM_MAP,
   DEFAULT_SEE_ME_COMING_CONFIG,
@@ -642,6 +667,17 @@ export default function App() {
 
         {/* Main Viewport */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1320px] w-full mx-auto">
+          <Suspense
+            fallback={
+              <div
+                className="rounded-md border border-[#2B2F38] bg-[#181A1F] px-4 py-6 text-sm text-[#9CA3B2]"
+                role="status"
+                aria-live="polite"
+              >
+                Loading workspace view…
+              </div>
+            }
+          >
           {activeView === 'configuration' && (
             <TrackConfigForm
               draft={draftConfig}
@@ -726,6 +762,7 @@ export default function App() {
           )}
 
           {activeView === 'doc-analysis' && <DocAnalysisView />}
+          </Suspense>
         </main>
       </div>
     </div>
