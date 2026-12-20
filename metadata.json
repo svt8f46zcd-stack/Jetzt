@@ -1,0 +1,6 @@
+{
+  "name": "TrackSpec Studio",
+  "description": "Technical audio track analysis and Ableton Live 12 Suite reconstruction planner with real-time Web Audio inspection and parameter configuration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
