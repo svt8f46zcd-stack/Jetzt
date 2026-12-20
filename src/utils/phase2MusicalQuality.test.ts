@@ -551,11 +551,16 @@ test('Phase 2.5 & 2.6: Section Energy Profiles, 6-axis Comparison Report honesty
   assert.match(comp.disclaimer.toLowerCase(), /does not guarantee exact musical reconstruction/);
 });
 
-test('Phase 2.7: Real Bundled MP3 (See Me Coming) full-length Phase 2 musical reconstruction & quality report', () => {
-  const mp3Path = path.resolve(
-    process.cwd(),
-    'public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3'
-  );
+const bundledSeeMeComingMp3Path = path.resolve(
+  process.cwd(),
+  'public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3'
+);
+
+test(
+  'Phase 2.7: Real Bundled MP3 (See Me Coming) full-length Phase 2 musical reconstruction & quality report',
+  { skip: !fs.existsSync(bundledSeeMeComingMp3Path) ? 'Reference MP3 is not included in this repository checkout' : false },
+  () => {
+  const mp3Path = bundledSeeMeComingMp3Path;
   assert.ok(fs.existsSync(mp3Path), `Bundled MP3 not found at ${mp3Path}`);
 
   const targetSr = 22050;
