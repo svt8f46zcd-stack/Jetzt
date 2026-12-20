@@ -36,6 +36,11 @@ jobs:
           mkdir -p public/assets/aistudio
           cp .fixture-source/public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3 public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3
           rm -rf .fixture-source
+      - name: Install FFmpeg for real-audio analysis tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
