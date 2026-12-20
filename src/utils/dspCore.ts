@@ -876,6 +876,18 @@ export function analyzeFullLengthRhythmAndFeatures(
   };
 }
 
+function noTempoResult(): TempoAnalysisResult {
+  return {
+    // Zero is the explicit "not measured" sentinel; no default BPM is fabricated.
+    primaryBpm: 0,
+    confidence: 0,
+    downbeatOffsetSec: 0,
+    downbeatConfidence: 0,
+    candidates: [],
+    provenance: 'Not Measured',
+  };
+}
+
 function estimateFractionalTempoAndDownbeat(
   fluxTotal: Float32Array,
   fluxSub: Float32Array,
@@ -884,14 +896,7 @@ function estimateFractionalTempoAndDownbeat(
 ): TempoAnalysisResult {
   const n = fluxTotal.length;
   if (durationSec < 3 || n < 200) {
-    return {
-      primaryBpm: 155,
-      confidence: 0.15,
-      downbeatOffsetSec: 0,
-      downbeatConfidence: 0.1,
-      candidates: [{ bpm: 155, confidence: 0.15, relation: 'primary' }],
-      provenance: 'Estimated',
-    };
+    return noTempoResult();
   }
 
   // Zero-mean onset strength envelope for clean autocorrelation
@@ -908,14 +913,7 @@ function estimateFractionalTempoAndDownbeat(
 
   // Silence / flat envelope contains no measurable tempo or downbeat
   if (!Number.isFinite(energy0) || energy0 <= 1e-10) {
-    return {
-      primaryBpm: 155,
-      confidence: 0.1,
-      downbeatOffsetSec: 0,
-      downbeatConfidence: 0,
-      candidates: [{ bpm: 155, confidence: 0.1, relation: 'primary' }],
-      provenance: 'Estimated',
-    };
+    return noTempoResult();
   }
 
   const minLag = Math.max(10, Math.floor((60 / 210) / frameDurationSec));
@@ -964,7 +962,8 @@ function estimateFractionalTempoAndDownbeat(
   }
 
   peaks.sort((a, b) => b.score - a.score);
-  const top = peaks[0] ?? { lag: (60 / 155) / frameDurationSec, bpm: 155, score: 0.1 };
+  const top = peaks[0];
+  if (!top) return noTempoResult();
 
   // Refine fractional BPM over exact beat-phase folding across full track (±0.6 BPM in 0.02 BPM steps)
   let bestFineBpm = top.bpm;
@@ -1551,51 +1550,69 @@ export function analyzePcmBuffer(input: PcmAnalysisInput): PcmAnalysisOutput {
   const rhythm = analyzeFullLengthRhythmAndFeatures(chL, chR, sr, isStereo);
 
   const bpm = rhythm.tempoAnalysis.primaryBpm;
-  const lowFreqBassProfile = analyzeLowFrequencyBassProfile(
-    chL,
-    chR,
-    sr,
-    isStereo,
-    bpm,
-    rhythm.tempoAnalysis.downbeatOffsetSec,
-    4
-  );
-  const kickBeats = rhythm.detectedOnsets
+  const hasDetectedTempo =
+    Number.isFinite(bpm) &&
+    bpm >= 65 &&
+    bpm <= 210 &&
+    rhythm.tempoAnalysis.confidence > 0;
+
+  const lowFreqBassProfile = hasDetectedTempo
+    ? analyzeLowFrequencyBassProfile(
+        chL,
+        chR,
+        sr,
+        isStereo,
+        bpm,
+        rhythm.tempoAnalysis.downbeatOffsetSec,
+        4
+      )
+    : [];
+  const kickBeats = hasDetectedTempo
+    ? rhythm.detectedOnsets
     .filter((o) => o.candidateClass === 'kick-candidate')
-    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)));
-  const snareBeats = rhythm.detectedOnsets
+    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)))
+    : [];
+  const snareBeats = hasDetectedTempo
+    ? rhythm.detectedOnsets
     .filter((o) => o.candidateClass === 'percussion-candidate')
-    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)));
-  const hatBeats = rhythm.detectedOnsets
+    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)))
+    : [];
+  const hatBeats = hasDetectedTempo
+    ? rhythm.detectedOnsets
     .filter((o) => o.candidateClass === 'hat-candidate')
-    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)));
+    .map((o) => Number((Math.round(((o.timeSec * bpm) / 60) * 4) / 4).toFixed(4)))
+    : [];
 
   const bitrateKbps =
     durationSec > 0 && input.fileSizeBytes > 0
       ? Math.round((input.fileSizeBytes * 8) / durationSec / 1000)
       : undefined;
 
-  const detectedTimeline = detectArrangementSections(
-    rhythm.featureFrames,
-    bpm,
-    rhythm.tempoAnalysis.downbeatOffsetSec,
-    '4/4',
-    durationSec
-  );
+  const detectedTimeline = hasDetectedTempo
+    ? detectArrangementSections(
+        rhythm.featureFrames,
+        bpm,
+        rhythm.tempoAnalysis.downbeatOffsetSec,
+        '4/4',
+        durationSec
+      )
+    : [];
 
-  const musicalAnalysis = runPhase2MusicalAnalysis({
-    chL,
-    chR,
-    sampleRate: sr,
-    isStereo,
-    bpm,
-    preRollSeconds: rhythm.tempoAnalysis.downbeatOffsetSec,
-    detectedOnsets: rhythm.detectedOnsets,
-    featureFrames: rhythm.featureFrames,
-    lowFreqBassProfile,
-    timeline: detectedTimeline,
-    beatsPerBar: 4,
-  });
+  const musicalAnalysis = hasDetectedTempo
+    ? runPhase2MusicalAnalysis({
+        chL,
+        chR,
+        sampleRate: sr,
+        isStereo,
+        bpm,
+        preRollSeconds: rhythm.tempoAnalysis.downbeatOffsetSec,
+        detectedOnsets: rhythm.detectedOnsets,
+        featureFrames: rhythm.featureFrames,
+        lowFreqBassProfile,
+        timeline: detectedTimeline,
+        beatsPerBar: 4,
+      })
+    : undefined;
 
   const audioInfo: AudioFileInfo = {
     fileName: input.fileName,

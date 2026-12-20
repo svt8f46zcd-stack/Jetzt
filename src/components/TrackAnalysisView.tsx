@@ -260,9 +260,11 @@ export const TrackAnalysisView: React.FC<TrackAnalysisViewProps> = ({
           </div>
           <div className="mt-0.5 text-xs text-[#6B7280] font-mono">
             {config.audioInfo.tempoAnalysis
-              ? `Detected ${config.audioInfo.tempoAnalysis.primaryBpm.toFixed(2)} (${Math.round(
-                  config.audioInfo.tempoAnalysis.confidence * 100
-                )}% · +${config.audioInfo.tempoAnalysis.downbeatOffsetSec.toFixed(3)}s)`
+              ? config.audioInfo.tempoAnalysis.primaryBpm > 0
+                ? `Detected ${config.audioInfo.tempoAnalysis.primaryBpm.toFixed(2)} BPM (${Math.round(
+                    config.audioInfo.tempoAnalysis.confidence * 100
+                  )}% · +${config.audioInfo.tempoAnalysis.downbeatOffsetSec.toFixed(3)}s)`
+                : 'No reliable tempo detected'
               : `${config.timeSignature} · ${config.gridSubdivision}`}
           </div>
         </div>
