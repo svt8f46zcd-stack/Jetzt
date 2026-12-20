@@ -589,6 +589,10 @@ export const TrackConfigForm: React.FC<TrackConfigFormProps> = ({
                           <button
                             type="button"
                             onClick={() => {
+                              if (detectedKey.scale === 'Unknown') {
+                                setDetectedKey(null);
+                                return;
+                              }
                               onDraftChange({
                                 ...draft,
                                 keyRoot: detectedKey.root,
