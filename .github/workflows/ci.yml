@@ -21,6 +21,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Check out pinned real-audio reference
+        uses: actions/checkout@v4
+        with:
+          repository: lolbeast86-lgtm/Rznrjz
+          ref: ada62c7c89ebd9322c427b434af9bb401d1b4d06
+          path: .fixture-source
+          sparse-checkout: |
+            public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3
+          sparse-checkout-cone-mode: false
+      - name: Install reference audio fixture
+        run: |
+          test -s .fixture-source/public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3
+          mkdir -p public/assets/aistudio
+          cp .fixture-source/public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3 public/assets/aistudio/See_Me_Coming_cec6bc1e.mp3
+          rm -rf .fixture-source
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
