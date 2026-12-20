@@ -276,9 +276,11 @@ export const TrackAnalysisView: React.FC<TrackAnalysisViewProps> = ({
           </div>
           <div className="mt-0.5 text-xs text-[#6B7280]">
             {config.audioInfo.keyEstimate
-              ? `${config.audioInfo.keyEstimate.provenance}: ${config.audioInfo.keyEstimate.root} ${config.audioInfo.keyEstimate.scale} (${Math.round(
-                  config.audioInfo.keyEstimate.confidence * 100
-                )}%)`
+              ? config.audioInfo.keyEstimate.provenance === 'Not Measured'
+                ? 'No reliable audio key detected'
+                : `${config.audioInfo.keyEstimate.provenance}: ${config.audioInfo.keyEstimate.root} ${config.audioInfo.keyEstimate.scale} (${Math.round(
+                    config.audioInfo.keyEstimate.confidence * 100
+                  )}%)`
               : 'Manually Configured'}
           </div>
         </div>

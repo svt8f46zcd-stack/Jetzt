@@ -68,7 +68,7 @@ export interface TempoAnalysisResult {
 
 export interface KeyEstimate {
   root: string;
-  scale: 'Minor' | 'Major' | 'Phrygian' | 'Dorian';
+  scale: 'Minor' | 'Major' | 'Phrygian' | 'Dorian' | 'Unknown';
   confidence: number;
   method: string;
   provenance: ProvenanceStatus;

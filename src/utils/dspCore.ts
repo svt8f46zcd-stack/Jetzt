@@ -564,10 +564,28 @@ export function analyzeMultiResolutionSpectrum(
   }
 
   const chromaSum = chroma.reduce((a, b) => a + b, 0);
-  const rawConf =
-    chromaSum > 1e-6
-      ? Math.max(0.15, Math.min(0.92, (bestCorr + 0.1) * 0.6 + Math.max(0, bestCorr - secondCorr) * 1.4))
-      : 0.15;
+  const hasTonalEvidence =
+    lowRes.framesUsed > 0 &&
+    Number.isFinite(chromaSum) &&
+    chromaSum > 1e-6;
+
+  const keyEstimate: KeyEstimate = hasTonalEvidence
+    ? {
+        root: bestRoot,
+        scale: bestScale,
+        confidence: Number(
+          Math.max(0.15, Math.min(0.92, (bestCorr + 0.1) * 0.6 + Math.max(0, bestCorr - secondCorr) * 1.4)).toFixed(2)
+        ),
+        method: `Chroma correlation (${lowFftSize}-pt FFT, 55–2200 Hz)`,
+        provenance: 'Estimated',
+      }
+    : {
+        root: '—',
+        scale: 'Unknown',
+        confidence: 0,
+        method: `Chroma correlation unavailable (no usable energy in 55–2200 Hz; ${lowFftSize}-pt FFT)`,
+        provenance: 'Not Measured',
+      };
 
   return {
     spectralBands,
@@ -580,13 +598,7 @@ export function analyzeMultiResolutionSpectrum(
       methodLabel: `Multi-res Hann FFT (${lowFftSize}pt low @ ${dfLow.toFixed(2)} Hz / ${highFftSize}pt high @ ${dfHigh.toFixed(1)} Hz)`,
       provenance: 'Measured DSP',
     },
-    keyEstimate: {
-      root: bestRoot,
-      scale: bestScale,
-      confidence: Number(rawConf.toFixed(2)),
-      method: `Chroma correlation (${lowFftSize}-pt FFT, 55–2200 Hz)`,
-      provenance: 'Estimated',
-    },
+    keyEstimate,
   };
 }
 
