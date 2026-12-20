@@ -233,8 +233,10 @@ test('Master audit: dspCore handles NaN poisoning, silence provenance, anti-phas
     chL: silent,
     chR: silent,
   });
-  assert.equal(silentRes.tempoAnalysis.provenance, 'Estimated');
-  assert.ok(silentRes.tempoAnalysis.confidence <= 0.15);
+  assert.equal(silentRes.tempoAnalysis.provenance, 'Not Measured');
+  assert.equal(silentRes.tempoAnalysis.primaryBpm, 0);
+  assert.equal(silentRes.tempoAnalysis.confidence, 0);
+  assert.deepEqual(silentRes.tempoAnalysis.candidates, []);
   assert.equal(silentRes.audioInfo.integratedLufs, null);
   assert.ok(Number.isFinite(silentRes.audioInfo.samplePeakDbfs ?? Number.NaN));
 
